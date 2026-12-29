@@ -1,0 +1,41 @@
+name: APK de prueba
+
+on:
+  push:
+    branches: [prueba/apk-android]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - name: Compilar
+        working-directory: android
+        run: ./gradlew assembleRelease -PdistApk -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon --stacktrace
+      - name: Comprobar identidad del APK
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging "$APK" | grep -E "^package|application-label:|native-code"
+          "$BT/aapt2" dump badging "$APK" | grep -q "name='com.qvapay.prueba'"
+          "$BT/apksigner" verify --print-certs "$APK" | head -3
+          cp "$APK" QvaPay-Prueba.apk
+          sha256sum QvaPay-Prueba.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QvaPay-Prueba
+          path: QvaPay-Prueba.apk
+          retention-days: 7

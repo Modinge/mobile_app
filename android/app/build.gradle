@@ -166,7 +166,9 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            signingConfig signingConfigs.release
+            // SOLO PRUEBA: otra app al lado de la oficial, firmada con la clave debug
+            applicationIdSuffix ".prueba"
+            signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             shrinkResources enableProguardInReleaseBuilds
             // -optimize: R8 además optimiza (inlining, clases/métodos muertos), no solo
